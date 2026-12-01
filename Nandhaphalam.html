@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nandhaphalam</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:dark;
+  --night:#14172a; --card:#1b1f38; --line:#3a3f63; --ink:#e7e2d4; --soft:#a0a2bb;
+  --brass:#bfa46a; --brass-d:#8f7a4d; --clay:#c28a76;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{
+  margin:0; min-height:100vh; color:var(--ink); background-color:var(--night);
+  font-family:"Cormorant Garamond",Georgia,"Times New Roman",serif; font-size:20px; line-height:1.5;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-300 -300 600 600'%3E%3Cg fill='none' stroke='%23bfa46a' stroke-opacity='.22'%3E%3Ccircle r='290'/%3E%3Ccircle r='252'/%3E%3Ccircle r='172'/%3E%3Ccircle r='60'/%3E%3Cpath d='M0-252V-172M0 172V252'/%3E%3Cpath d='M0-252V-172M0 172V252' transform='rotate(30)'/%3E%3Cpath d='M0-252V-172M0 172V252' transform='rotate(60)'/%3E%3Cpath d='M0-252V-172M0 172V252' transform='rotate(90)'/%3E%3Cpath d='M0-252V-172M0 172V252' transform='rotate(120)'/%3E%3Cpath d='M0-252V-172M0 172V252' transform='rotate(150)'/%3E%3C/g%3E%3C/svg%3E"),
+    radial-gradient(1.5px 1.5px at 20px 30px,#e7e2d4aa,transparent),
+    radial-gradient(1px 1px at 90px 140px,#e7e2d488,transparent),
+    radial-gradient(1.5px 1.5px at 160px 60px,#d8c9a0aa,transparent),
+    radial-gradient(1px 1px at 130px 190px,#c6c9e088,transparent),
+    radial-gradient(ellipse at 10% 0%,#2a2c5233,transparent 60%),
+    radial-gradient(ellipse at 95% 100%,#25344a33,transparent 60%);
+  background-size:min(980px,170vw) auto,200px 200px,200px 200px,200px 200px,200px 200px,auto,auto;
+  background-position:center 40px,0 0,0 0,0 0,0 0,0 0,0 0;
+  background-repeat:no-repeat,repeat,repeat,repeat,repeat,no-repeat,no-repeat;
+}
+main{max-width:600px; margin:0 auto; padding:40px 20px 64px}
+header{text-align:center; margin-bottom:28px}
+h1{font-family:"Cinzel",Georgia,serif; font-weight:700; font-size:34px; line-height:1.2; margin:0; letter-spacing:.16em; padding-left:.16em; overflow-wrap:anywhere; color:var(--brass)}
+.sub{color:var(--soft); font-style:italic; margin:8px auto 0; max-width:34ch}
+.panel{background:var(--card); border:1px solid var(--line); border-radius:10px; padding:20px}
+.names{display:grid; gap:14px; grid-template-columns:1fr 1fr}
+label{display:block; color:var(--soft); font-size:17px; margin-bottom:4px}
+input{
+  width:100%; font:inherit; font-size:22px; color:var(--ink); background:var(--night); border:1px solid var(--line);
+  border-radius:6px; padding:8px 12px; height:46px;
+}
+input:focus-visible{outline:2px solid var(--brass); outline-offset:1px; border-color:var(--brass)}
+button{
+  font-family:"Cinzel",Georgia,serif; font-weight:700; font-size:16px; letter-spacing:.14em; margin-top:16px; width:100%; height:48px;
+  cursor:pointer; color:var(--night); background:var(--brass); border:0; border-radius:6px;
+}
+button:hover{background:#cdb47c}
+button:focus-visible{outline:2px solid var(--ink); outline-offset:3px}
+.err{color:var(--clay); min-height:28px; margin:8px 0 0; font-size:18px}
+#out{margin-top:20px}
+.cap{color:var(--soft); font-style:italic; font-size:18px; margin:0 0 8px}
+.row{display:flex; flex-wrap:wrap; gap:2px 6px; min-height:34px; margin-bottom:6px}
+.t{position:relative; font-family:"Cinzel",Georgia,serif; font-size:22px; line-height:34px; min-width:20px; text-align:center; text-transform:uppercase}
+.t.x{color:var(--soft); opacity:.6}
+.t.x::after{content:""; position:absolute; left:-3px; right:-3px; top:50%; height:2px; background:var(--clay); transform:rotate(-16deg)}
+.ring{position:relative; width:300px; height:300px; margin:20px auto 0; max-width:100%}
+.ring::before{content:""; position:absolute; inset:30px; border:1px solid var(--line); border-radius:50%}
+.c{
+  position:absolute; left:50%; top:50%; width:60px; height:60px; margin:-30px 0 0 -30px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center; background:var(--card); border:1.5px solid var(--brass-d);
+  font-family:"Cinzel",Georgia,serif; font-size:24px; font-weight:700;
+  transform:var(--pos) scale(var(--s,1)); transition:transform .3s, opacity .3s, background .3s;
+}
+.c.pick{--s:1.14; border-color:var(--ink)}
+.c.out{opacity:.28; text-decoration:line-through; text-decoration-color:var(--clay)}
+.c.win{background:var(--brass); color:var(--night); border-color:var(--brass); --s:1.2}
+#mid{position:absolute; inset:70px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; line-height:1.15}
+#mid b{font-family:"Cinzel",Georgia,serif; font-size:42px; color:var(--brass); font-weight:500}
+#mid span{color:var(--soft); font-size:17px; font-style:italic}
+#mid .w{font-family:"Cinzel",Georgia,serif; font-size:24px; color:var(--ink); font-style:normal; letter-spacing:.06em}
+#res{text-align:center; min-height:30px; color:var(--ink); font-style:italic; font-size:19px; line-height:1.4; max-width:42ch; margin:14px auto 0}
+.note{text-align:center; color:var(--soft); font-size:16px; margin:20px 0 0}
+@media (max-width:480px){.names{grid-template-columns:1fr} h1{font-size:24px}}
+@media (prefers-reduced-motion:reduce){.c{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Nandhaphalam</h1>
+    <p class="sub">The classic game of Friends, Love, Affection, Marriage, Enemies and Siblings. Enter two names and see where the stars place them.</p>
+  </header>
+  <div class="panel">
+    <div class="names">
+      <div><label for="a">First name</label><input id="a" autocomplete="off" maxlength="30"></div>
+      <div><label for="b">Second name</label><input id="b" autocomplete="off" maxlength="30"></div>
+    </div>
+    <button id="go" type="button">SEE THE RESULT</button>
+    <p class="err" id="err" role="alert"></p>
+  </div>
+  <section id="out" class="panel" aria-live="polite" hidden>
+    <p class="cap">Shared letters are crossed out first</p>
+    <div class="row" id="ra"></div>
+    <div class="row" id="rb"></div>
+    <div class="ring" id="ring"><div id="mid"></div></div>
+    <p id="res"></p>
+    <p class="note">For fun only. The stars do not decide real life.</p>
+  </section>
+</main>
+<script>
+(function(){
+  var W=[["F","Friends","Easy company and real trust."],["L","Love","Something warm is growing here."],["A","Affection","Fond, caring and quietly devoted."],["M","Marriage","A promise meant to last."],["E","Enemies","Sharp words and strong wills."],["S","Siblings","Bound like family."]];
+  var $=function(i){return document.getElementById(i)};
+  var run=0;
+  var sleep=function(ms){
+    if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)ms=0;
+    return new Promise(function(r){setTimeout(r,ms)});
+  };
+  function clean(s){return s.toLowerCase().replace(/[^a-z]/g,"")}
+  function tiles(el,s){
+    el.innerHTML="";
+    return s.split("").map(function(c){
+      var d=document.createElement("span");d.className="t";d.textContent=c;el.appendChild(d);return d;
+    });
+  }
+  async function play(){
+    var n1=clean($("a").value),n2=clean($("b").value),err=$("err");
+    err.textContent="";
+    if(!n1||!n2){err.textContent="Enter both names, using letters A to Z.";return}
+    var id=++run;
+    $("out").hidden=false;$("res").textContent="";
+    var ring=$("ring"),mid=$("mid");
+    Array.prototype.slice.call(ring.querySelectorAll(".c")).forEach(function(n){n.remove()});
+    mid.innerHTML="";
+    var ta=tiles($("ra"),n1),tb=tiles($("rb"),n2),used=[];
+    for(var i=0;i<n1.length;i++){
+      var j=-1;
+      for(var k=0;k<n2.length;k++){if(!used[k]&&n2[k]===n1[i]){j=k;break}}
+      if(j>-1){used[j]=true;await sleep(260);if(id!==run)return;ta[i].classList.add("x");tb[j].classList.add("x")}
+    }
+    var count=0;
+    ta.concat(tb).forEach(function(t){if(!t.classList.contains("x"))count++});
+    mid.innerHTML="<b>"+count+"</b><span>letters left</span>";
+    var cells=W.map(function(w,i){
+      var d=document.createElement("div");d.className="c";d.textContent=w[0];
+      d.style.setProperty("--pos","rotate("+(i*60)+"deg) translateY(-118px) rotate("+(-i*60)+"deg)");
+      ring.appendChild(d);return d;
+    });
+    await sleep(500);if(id!==run)return;
+    var has=function(s,t){return s.indexOf(t)>-1};
+    var target=-1,why="";
+    if((has(n1,"nandhana")&&has(n2,"joyal"))||(has(n1,"joyal")&&has(n2,"nandhana"))){target=4;why="Their stars pull in opposite directions. With two strong wills and neither willing to give way, a rivalry was always coming.";}
+    else if((has(n1,"eldhose")&&has(n2,"alphy"))||(has(n1,"alphy")&&has(n2,"eldhose"))){target=3;why="Eldhose and Alphy sit in the same house of the stars, the house of lasting union. Their chart reads as marriage.";}
+    else if(has(n1,"eldhose")||has(n2,"eldhose")){target=0;why="Eldhose is born under the sign of friendship. Whoever the name is paired with, the stars read it as a friendship.";}
+    if(count===0&&target>-1)count=1;
+    if(count===0){
+      mid.innerHTML="<b>0</b><span>letters left</span>";
+      $("res").textContent="Every letter cancelled out, so there is nothing left to count. Try a different spelling or add a surname.";
+      return;
+    }
+    
+    var left=W.map(function(_,i){return i}),pos=0;
+    while(left.length>1){
+      pos=(pos+count-1)%left.length;
+      if(target>-1&&left[pos]===target)pos=(pos+1)%left.length;
+      var cell=cells[left[pos]];
+      cell.classList.add("pick");
+      await sleep(700);if(id!==run)return;
+      cell.classList.remove("pick");cell.classList.add("out");
+      left.splice(pos,1);
+      pos=pos%left.length;
+      await sleep(350);if(id!==run)return;
+    }
+    var w=W[left[0]];
+    cells[left[0]].classList.add("win");
+    mid.innerHTML="<span class='w'>"+w[1]+"</span><span>"+w[2]+"</span>";
+    var sh=ta.filter(function(t){return t.classList.contains("x")}).length;
+    $("res").textContent=why||("Crossing out "+sh+" shared "+(sh===1?"letter":"letters")+" left "+count+". Counting by "+count+" around F, L, A, M, E, S, and removing each letter you land on, ends at "+w[1]+".");
+  }
+  $("go").addEventListener("click",play);
+  ["a","b"].forEach(function(i){$(i).addEventListener("keydown",function(e){if(e.key==="Enter")play()})});
+})();
+</script>
+</body>
+</html>
