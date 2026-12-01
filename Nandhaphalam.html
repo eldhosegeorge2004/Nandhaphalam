@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nandhaphalam</title>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Noto+Sans+Malayalam:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root{
   color-scheme:dark;
@@ -71,6 +71,18 @@ button:focus-visible{outline:2px solid var(--ink); outline-offset:3px}
 #mid span{color:var(--soft); font-size:17px; font-style:italic}
 #mid .w{font-family:"Cinzel",Georgia,serif; font-size:24px; color:var(--ink); font-style:normal; letter-spacing:.06em}
 #res{text-align:center; min-height:30px; color:var(--ink); font-style:italic; font-size:19px; line-height:1.4; max-width:42ch; margin:14px auto 0}
+#ml{font-family:"Noto Sans Malayalam","Nirmala UI",sans-serif; font-weight:700; font-size:22px; line-height:1.5; color:var(--brass); text-align:center; margin:12px 0 0}
+#astro{margin-top:18px; border-top:1px solid var(--line); padding-top:14px}
+#astro h2{font-family:"Cinzel",Georgia,serif; font-weight:500; font-size:17px; letter-spacing:.14em; color:var(--brass); margin:0 0 10px}
+#astro p{margin:0 0 10px; font-size:19px; line-height:1.45}
+#astro b{font-family:"Cinzel",Georgia,serif; font-weight:500; color:var(--brass)}
+.person{display:flex; gap:14px; align-items:flex-start; margin-bottom:12px}
+.person p{margin:0}
+.glyph{flex:none; width:48px; text-align:center; font-size:40px; line-height:1.1; color:var(--brass); font-family:"Segoe UI Symbol","Noto Sans Symbols","Apple Symbols","DejaVu Sans",serif}
+#astro details{margin-top:14px; background:var(--night); border:1px solid var(--line); border-radius:8px; padding:10px 14px}
+#astro summary{cursor:pointer; font-family:"Cinzel",Georgia,serif; font-size:15px; letter-spacing:.1em; color:var(--brass)}
+#astro summary:focus-visible{outline:2px solid var(--brass); outline-offset:3px}
+#astro details p{margin:10px 0 0; font-size:18px}
 .note{text-align:center; color:var(--soft); font-size:16px; margin:20px 0 0}
 @media (max-width:480px){.names{grid-template-columns:1fr} h1{font-size:24px}}
 @media (prefers-reduced-motion:reduce){.c{transition:none}}
@@ -84,8 +96,8 @@ button:focus-visible{outline:2px solid var(--ink); outline-offset:3px}
   </header>
   <div class="panel">
     <div class="names">
-      <div><label for="a">First name</label><input id="a" autocomplete="off" maxlength="30"></div>
-      <div><label for="b">Second name</label><input id="b" autocomplete="off" maxlength="30"></div>
+      <div><label for="a">First name</label><input id="a" autocomplete="off" maxlength="30"><label for="da" style="margin-top:12px">Date of birth (optional)</label><input id="da" type="date"></div>
+      <div><label for="b">Second name</label><input id="b" autocomplete="off" maxlength="30"><label for="db" style="margin-top:12px">Date of birth (optional)</label><input id="db" type="date"></div>
     </div>
     <button id="go" type="button">SEE THE RESULT</button>
     <p class="err" id="err" role="alert"></p>
@@ -96,6 +108,8 @@ button:focus-visible{outline:2px solid var(--ink); outline-offset:3px}
     <div class="row" id="rb"></div>
     <div class="ring" id="ring"><div id="mid"></div></div>
     <p id="res"></p>
+    <p id="ml" hidden></p>
+    <div id="astro" hidden></div>
     <p class="note">For fun only. The stars do not decide real life.</p>
   </section>
 </main>
@@ -115,12 +129,76 @@ button:focus-visible{outline:2px solid var(--ink); outline-offset:3px}
       var d=document.createElement("span");d.className="t";d.textContent=c;el.appendChild(d);return d;
     });
   }
+  var SG=[['Aries','bold and direct','Mars'],['Taurus','steady and sensual','Venus'],['Gemini','curious and quick','Mercury'],['Cancer','protective and intuitive','the Moon'],['Leo','warm and proud','the Sun'],['Virgo','careful and devoted','Mercury'],['Libra','charming and fair-minded','Venus'],['Scorpio','intense and loyal','Pluto'],['Sagittarius','free-spirited and honest','Jupiter'],['Capricorn','driven and dependable','Saturn'],['Aquarius','original and independent','Uranus'],['Pisces','dreamy and compassionate','Neptune']];
+  var ML={1:'പ്രണയം അന്ധമാണ്, പക്ഷേ നാട്ടുകാർക്ക് എല്ലാം കാണാം!',0:'നൻപർ ഡാ!',2:'ഓരോരോ അസുഖങ്ങൾ!',3:'മാംഗല്യം തന്തുനാനേന!',5:'സഹോദരങ്ങൾ! ഒരമ്മയ്ക്ക് പിറന്നില്ലെന്നേ ഉള്ളൂ.',4:'ശത്രുക്കൾ! അടി ഉറപ്പ്'};
+  var EL=['fire','earth','air','water'],MO=['cardinal','fixed','mutable'];
+  var CUT=[[1,20,10],[2,19,11],[3,21,0],[4,20,1],[5,21,2],[6,21,3],[7,23,4],[8,23,5],[9,23,6],[10,23,7],[11,22,8],[12,22,9]];
+  var AS=['Same sign: you mirror each other, which brings easy understanding and shared blind spots.','Neighbouring signs: very different styles that can learn a lot from each other.','Compatible signs: your elements support each other, and things flow once you get going.','A square: there is friction here, but it pushes both of you to grow.','A trine: the same element, so you understand each other almost without words.','An awkward angle: it takes patience and adjusting, and it keeps both of you curious.','Opposite signs: a strong pull, with each of you supplying what the other lacks.'];
+  var EP={'air-earth':'Air and earth differ in focus: air lives in ideas, earth in the practical.','air-fire':'Fire and air feed each other: air fans the flames and fire gives air a purpose.','air-water':'Air and water differ in depth: air reasons while water feels.','earth-fire':'Fire and earth differ in pace: fire rushes ahead while earth prefers to build slowly.','earth-water':'Earth and water nourish each other: water softens earth and earth gives water shape.','fire-water':'Fire and water pull in opposite ways: passion meets feeling, and each can cool or deepen the other.'};
+  function signOf(v){
+    if(!v)return -1;
+    var p=v.split('-'),m=+p[1],d=+p[2],r=9;
+    if(!m||!d)return -1;
+    for(var i=0;i<CUT.length;i++){if(m>CUT[i][0]||(m===CUT[i][0]&&d>=CUT[i][1]))r=CUT[i][2]}
+    return r;
+  }
+  function addP(box,name,text){
+    var p=document.createElement('p');
+    if(name){var b=document.createElement('b');b.textContent=name;p.appendChild(b);p.appendChild(document.createTextNode(' '+text))}
+    else p.textContent=text;
+    box.appendChild(p);
+  }
+  function line(i){return SG[i][0]+' ('+EL[i%4]+', '+MO[i%3]+', ruled by '+SG[i][2]+'), '+SG[i][1]+'.'}
+  var GL=['\u2648','\u2649','\u264A','\u264B','\u264C','\u264D','\u264E','\u264F','\u2650','\u2651','\u2652','\u2653'].map(function(g){return g+'\uFE0E'});
+  var DT=[['courage, drive and honesty','impatience and a short temper','Direct and passionate. Loves the chase and needs a partner who keeps up.'],['loyalty, patience and a calm presence','stubbornness and resistance to change','Devoted and sensual. Shows love through steady, practical care.'],['wit, curiosity and adaptability','restlessness and mixed signals','Playful and talkative. Needs mental spark and variety.'],['empathy, loyalty and a nurturing nature','moodiness and holding on to hurt','Deeply caring. Wants a safe, close bond that feels like home.'],['generosity, confidence and warmth','pride and a need for attention','Loyal and romantic. Loves big gestures and wants to feel appreciated.'],['reliability, sharp attention to detail and practical help','over-criticism and worry','Shows love through small, thoughtful acts. Slow to open up.'],['diplomacy, charm and fairness','indecision and avoiding conflict','Romantic and attentive. Wants harmony and an equal partner.'],['depth, loyalty and determination','jealousy and secrecy','All in and intense. Trust comes slowly and then lasts.'],['optimism, honesty and a love of adventure','bluntness and a fear of being tied down','Fun and freedom-loving. Wants a partner who is also a travel companion.'],['discipline, ambition and dependability','coldness under pressure and overwork','Serious about commitment. Shows love through effort and security.'],['originality, independence and loyalty to ideas','aloofness and stubborn opinions','A friend first. Needs space and a partner who respects it.'],['compassion, imagination and intuition','escapism and over-sensitivity','Dreamy and devoted. Gives a lot and needs gentleness in return.']];
+  var BEST=[[4,8,2,10],[5,9,3,11],[6,10,0,4],[7,11,1,5],[0,8,2,6],[1,9,3,7],[2,10,4,8],[3,11,5,9],[0,4,6,10],[1,5,7,11],[2,6,0,8],[3,7,1,9]];
+  var MT={cardinal:'Both signs are cardinal: you both like to start things and lead, so decide who steers.',fixed:'Both signs are fixed: loyal and steady, though neither likes to give way.',mutable:'Both signs are mutable: flexible and easygoing, though you may lack direction.','cardinal-fixed':'Cardinal meets fixed: one starts things and the other sees them through.','cardinal-mutable':'Cardinal meets mutable: one leads and the other adapts.','fixed-mutable':'Fixed meets mutable: one holds steady and the other bends.'};
+  function addPerson(box,name,i){
+    var w=document.createElement('div');w.className='person';
+    var g=document.createElement('span');g.className='glyph';g.textContent=GL[i];g.setAttribute('aria-hidden','true');
+    var p=document.createElement('p'),b=document.createElement('b');
+    b.textContent=name+': '+SG[i][0];
+    p.appendChild(b);p.appendChild(document.createTextNode(' ('+EL[i%4]+', '+MO[i%3]+', ruled by '+SG[i][2]+'), '+SG[i][1]+'.'));
+    w.appendChild(g);w.appendChild(p);box.appendChild(w);
+  }
+  function addDetail(box,i,j){
+    var d=document.createElement('details'),s=document.createElement('summary');
+    s.textContent='Read the detailed review';d.appendChild(s);
+    [[i,$('a').value.trim()],[j,$('b').value.trim()]].forEach(function(x){
+      if(x[0]<0)return;
+      var t=DT[x[0]];
+      addP(d,x[1],'Strengths: '+t[0]+'. Watch for: '+t[1]+'. In love: '+t[2]);
+    });
+    if(i>-1&&j>-1){
+      var mi=MO[i%3],mj=MO[j%3];
+      addP(d,'',mi===mj?MT[mi]:MT[[mi,mj].sort().join('-')]);
+      var good=BEST[i].indexOf(j)>-1||BEST[j].indexOf(i)>-1;
+      addP(d,'',i===j?'Two '+SG[i][0]+' signs share the same strengths and the same weak spots.':good?SG[i][0]+' and '+SG[j][0]+' are traditionally listed as a good match.':SG[i][0]+' and '+SG[j][0]+' are not traditional best matches, which only means this bond takes more effort and understanding.');
+    }
+    box.appendChild(d);
+  }
+  function renderAstro(){
+    var box=$('astro'),i=signOf($('da').value),j=signOf($('db').value);
+    box.innerHTML='';
+    if(i<0&&j<0){box.hidden=true;return}
+    var h=document.createElement('h2');h.textContent='What the stars say';box.appendChild(h);
+    if(i>-1)addPerson(box,$('a').value.trim(),i);
+    if(j>-1)addPerson(box,$('b').value.trim(),j);
+    if(i>-1&&j>-1){
+      var d=Math.abs(i-j);d=Math.min(d,12-d);
+      var ei=EL[i%4],ej=EL[j%4];
+      addP(box,'',ei===ej?'Both signs are '+ei+', so you share the same basic temperament.':EP[[ei,ej].sort().join('-')]);
+      addP(box,'',AS[d]);
+    }else addP(box,'','Add both dates of birth to see how your signs match.');
+    addDetail(box,i,j);
+    box.hidden=false;
+  }
   async function play(){
     var n1=clean($("a").value),n2=clean($("b").value),err=$("err");
     err.textContent="";
     if(!n1||!n2){err.textContent="Enter both names, using letters A to Z.";return}
     var id=++run;
-    $("out").hidden=false;$("res").textContent="";
+    $("out").hidden=false;$("res").textContent="";$("astro").hidden=true;$("ml").hidden=true;
     var ring=$("ring"),mid=$("mid");
     Array.prototype.slice.call(ring.querySelectorAll(".c")).forEach(function(n){n.remove()});
     mid.innerHTML="";
@@ -147,7 +225,7 @@ button:focus-visible{outline:2px solid var(--ink); outline-offset:3px}
     if(count===0&&target>-1)count=1;
     if(count===0){
       mid.innerHTML="<b>0</b><span>letters left</span>";
-      $("res").textContent="Every letter cancelled out, so there is nothing left to count. Try a different spelling or add a surname.";
+      $("res").textContent="Every letter cancelled out, so there is nothing left to count. Try a different spelling or add a surname.";renderAstro();
       return;
     }
     
@@ -168,6 +246,8 @@ button:focus-visible{outline:2px solid var(--ink); outline-offset:3px}
     mid.innerHTML="<span class='w'>"+w[1]+"</span><span>"+w[2]+"</span>";
     var sh=ta.filter(function(t){return t.classList.contains("x")}).length;
     $("res").textContent=why||("Crossing out "+sh+" shared "+(sh===1?"letter":"letters")+" left "+count+". Counting by "+count+" around F, L, A, M, E, S, and removing each letter you land on, ends at "+w[1]+".");
+    var ml=ML[left[0]];if(ml){$("ml").textContent=ml;$("ml").hidden=false}
+    renderAstro();
   }
   $("go").addEventListener("click",play);
   ["a","b"].forEach(function(i){$(i).addEventListener("keydown",function(e){if(e.key==="Enter")play()})});
